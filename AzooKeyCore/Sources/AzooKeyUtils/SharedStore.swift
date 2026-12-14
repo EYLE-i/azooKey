@@ -12,8 +12,11 @@ import SwiftUtils
 
 public enum SharedStore {
     @MainActor public static let userDefaults = UserDefaults(suiteName: Self.appGroupKey)!
-    public static let bundleName = "DevEn3.azooKey.keyboard"
-    public static let appGroupKey = "group.com.azooKey.keyboard"
+    public static let bundleName = "dev.eyle.ime.keyboard"
+    public static let appGroupKey = "group.dev.eyle.ime"
+    /// 本家azooKeyのGoogle Formへの送信（単語共有・誤変換報告・要望）を行うか。
+    /// フォークでは本家の開発者へデータが送られないよう無効化している。
+    public static let isUpstreamReportingEnabled = false
 
     private static var appVersionString: String? {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -112,6 +115,7 @@ public enum SharedStore {
     }
 
     public static func sendSharedWord(word: String, ruby: String, note: String? = nil, options: [ShareThisWordOptions]) async -> Bool {
+        guard isUpstreamReportingEnabled else { return false }
         let url = URL(string: "https://docs.google.com/forms/d/e/1FAIpQLSceGtIHH8P-KbrB2ownprap3cUVVJegbhGekfz1xCiwPxBNfg/formResponse")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
