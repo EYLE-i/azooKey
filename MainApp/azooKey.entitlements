@@ -9,7 +9,7 @@
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.azooKey.keyboard</string>
+		<string>group.dev.eyle.ime</string>
 	</array>
 </dict>
 </plist>

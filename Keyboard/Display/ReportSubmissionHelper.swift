@@ -16,6 +16,7 @@ struct ReportSubmissionHelper {
         variableStates: VariableStates,
         inputManager: InputManager
     ) async -> Bool {
+        guard SharedStore.isUpstreamReportingEnabled else { return false }
         guard SemiStaticStates.shared.hasFullAccess else { return false }
         let url = URL(string: "https://docs.google.com/forms/d/e/1FAIpQLSeTdOtFZfuFHurrDMIIzLyX-Z84Y3IKHflewNZ8dPOFgCTOtw/formResponse")!
         var request = URLRequest(url: url)
@@ -42,6 +43,7 @@ struct ReportSubmissionHelper {
         variableStates: VariableStates,
         inputManager: InputManager
     ) async {
+        guard SharedStore.isUpstreamReportingEnabled else { return }
         let url = URL(string: "https://docs.google.com/forms/d/e/1FAIpQLSfpYQqbX8u5SgGVfXjNzCPtKAH_5Mp7PCkUiCiUceEaevb8pQ/formResponse")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
