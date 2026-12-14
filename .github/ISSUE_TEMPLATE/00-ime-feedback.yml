@@ -1,0 +1,47 @@
+# 実機で使っていて気になった点を、スマホのGitHubアプリから手早く記録するためのテンプレート。
+# 必須は「どうなった / どうしてほしい」だけ。整理（ラベル付け・まとめ）はあとでClaudeが行う。
+name: 気になった点のメモ
+description: 誤変換・出なかった流行語・使いにくさなどを手早く記録する
+title: "memo: "
+labels: ["未整理"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: どうなった / どうしてほしい
+      description: 一言でOK。例「ありがとう → 有難う が先に出た。ありがとうを先にしてほしい」
+    validations:
+      required: true
+  - type: input
+    id: typed
+    attributes:
+      label: 何を打った
+      description: 打った読みや文。例「ありがとう」
+    validations:
+      required: false
+  - type: input
+    id: app
+    attributes:
+      label: どのアプリで
+      description: 例「LINE」「メモ」「Safari」
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      options:
+        - 変換
+        - 流行語
+        - UI/操作感
+        - 不具合
+        - その他
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: スクリーンショット
+      description: あれば貼り付け
+    validations:
+      required: false
