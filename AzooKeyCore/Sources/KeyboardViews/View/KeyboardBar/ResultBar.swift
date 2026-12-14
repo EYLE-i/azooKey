@@ -71,6 +71,10 @@ struct ResultBar<Extension: ApplicationSpecificKeyboardViewExtension>: View {
                             Spacer()
                         }
                     }
+                    // フォークで追加：ピン留めしたタブバーのアイテムを直接表示する（「取り消す」の表示中は重なるため隠す）
+                    if undoButtonAction == nil {
+                        PinnedTabBarItemsView<Extension>()
+                    }
                 }
                 .overlay {
                     if let undoButtonAction {
