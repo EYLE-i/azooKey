@@ -1,0 +1,70 @@
+# 本家(azooKey/azooKey)のmainに新しいコミットがあれば、
+# 取り込み用のPull Request(azooKey:main → main)を作成する。
+#
+# - PRのheadは本家のmainを直接参照するため、本家が更新されるとPRも自動で更新される。
+# - 取り込みPRは必ず「Create a merge commit」でマージすること。
+#   squashすると本家との共通の履歴が切れ、次回以降の取り込みで同じ変更が何度も衝突する。
+name: Upstream Sync
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 毎日 09:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'EYLE-i/azooKey'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      UPSTREAM_OWNER: azooKey
+      UPSTREAM_BRANCH: main
+      BASE_BRANCH: main
+    steps:
+      - name: Compare with upstream
+        id: compare
+        run: |
+          ahead=$(gh api "repos/${REPO}/compare/${BASE_BRANCH}...${UPSTREAM_OWNER}:${UPSTREAM_BRANCH}" --jq '.ahead_by')
+          echo "upstream is ahead by ${ahead} commit(s)"
+          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
+
+      - name: Find existing sync PR
+        id: existing
+        if: steps.compare.outputs.ahead != '0'
+        run: |
+          pr=$(gh pr list --repo "${REPO}" --state open --base "${BASE_BRANCH}" \
+                 --json number,headRefName,headRepositoryOwner \
+                 --jq "[.[] | select(.headRepositoryOwner.login == \"${UPSTREAM_OWNER}\" and .headRefName == \"${UPSTREAM_BRANCH}\")][0].number // empty")
+          echo "number=${pr}" >> "$GITHUB_OUTPUT"
+          [ -n "${pr}" ] && echo "sync PR #${pr} is already open (it tracks upstream automatically)" || true
+
+      - name: Create sync PR
+        if: steps.compare.outputs.ahead != '0' && steps.existing.outputs.number == ''
+        run: |
+          cat > "${RUNNER_TEMP}/body.md" <<'BODY'
+          本家 [azooKey/azooKey](https://github.com/azooKey/azooKey) の `main` に新しいコミットがあるため、取り込み用のPRを自動作成しました。
+
+          - このPRは本家の `main` を直接参照しているので、本家に追加のコミットがあると自動で更新されます。
+          - 差分と衝突の有無を確認してからマージしてください。
+
+          > [!IMPORTANT]
+          > マージは必ず **Create a merge commit** で行ってください。
+          > Squash / Rebase でマージすると本家との共通の履歴が切れ、次回以降の取り込みで同じ変更が繰り返し衝突します。
+
+          _このPRは `.github/workflows/upstream-sync.yml` によって作成されました。_
+          BODY
+          gh pr create --repo "${REPO}" \
+            --base "${BASE_BRANCH}" \
+            --head "${UPSTREAM_OWNER}:${UPSTREAM_BRANCH}" \
+            --title "chore: 本家(azooKey/azooKey)の更新を取り込む" \
+            --body-file "${RUNNER_TEMP}/body.md"
